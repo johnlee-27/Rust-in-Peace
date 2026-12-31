@@ -20,10 +20,10 @@
     const pin = $('#pin').value.trim();
     if (!/^\d{6,12}$/.test(pin)) return say('#oops', 'A PIN is 6 to 12 digits, numbers only.');
     if (key && pin !== $('#pin2').value.trim()) return say('#oops', 'The two PINs don’t match.');
-    $('#go').disabled = true; say('#oops', '');
+    $('#go').disabled = true; say('#oops', key ? 'Saving' : 'Checking');
     try {
       const r = await ask(key ? { do: 'set-pin', key, pin } : { do: 'open', pin });
-      if (r.ok) return room(r);
+      if (r.ok) { say('#oops', ''); return room(r); }
       $('#pin').value = $('#pin2').value = ''; $('#pin').focus();
       say('#oops', { wrong: `Wrong PIN. ${r.left} ${r.left === 1 ? 'try' : 'tries'} left.`, locked: `Too many wrong tries. Try again after ${clock(r.until)}, or open your setup link to choose a new PIN.`, unset: 'No PIN has been chosen yet. Open your setup link first.', key: 'This setup link is not valid.' }[r.error] || 'Something went wrong. Try again.');
     } catch { say('#oops', 'No connection. Try again.'); } finally { $('#go').disabled = false; }
@@ -46,7 +46,7 @@
     if (!d.photos.length && !busy) say('#news', 'No photos yet. The photo row stays hidden on the site until you add one.');
   }
   async function act(body, done = '') {
-    if (busy) return; busy = true;
+    if (busy) return; busy = true; say('#news', 'Saving');
     try { const r = await ask(body); busy = false; if (r.status === 401) return door('That took a while, so the page locked itself. Enter your PIN again.'); if (!r.ok) return say('#news', 'That didn’t work. Try again.'); say('#news', done); draw(r); } catch { say('#news', 'No connection. Try again.'); } finally { busy = false; }
   }
   $('#save').onclick = () => act({ do: 'caption', text: $('#caption').value }, 'Line saved.');
