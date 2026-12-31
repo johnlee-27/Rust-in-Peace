@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust In Peace</title>
+<meta name="description" content="A colour sensor that reads how far iron has rusted, and gives it a verdict. Problem, 3D model, circuit and Arduino code.">
+<meta name="theme-color" content="#0B0E13">
+<meta property="og:title" content="Rust In Peace">
+<meta property="og:description" content="A colour sensor that reads how far iron has rusted, and gives it a verdict.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rust-in-peace.vercel.app/">
+<meta property="og:image" content="https://rust-in-peace.vercel.app/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://rust-in-peace.vercel.app/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 32V14a13 13 0 0 1 26 0v18z' fill='%23FF6A2B'/%3E%3Ctext x='16' y='24' font-family='Arial' font-weight='900' font-size='14' text-anchor='middle' fill='%230B0E13'%3EFe%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/noise.webp" as="image">
+<link rel="stylesheet" href="css/edges.css">
+<link rel="stylesheet" href="css/style.css">
+<script defer src="vendor/three.min.js"></script>
+<script defer src="vendor/OrbitControls.js"></script>
+<script defer src="js/lcd.js"></script>
+<script defer src="js/strip-map.js"></script>
+<script defer src="js/sketch.js"></script>
+<script defer src="js/title.js"></script>
+<script defer src="js/bench.js"></script>
+<script defer src="js/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#problem">Skip to the problem</a>
+<canvas id="bench" tabindex="-1" aria-label="3D model of the instrument on its bench. When it is taken apart, the arrow keys turn it."></canvas>
+<div id="names" aria-hidden="true"></div>
+<div id="tip" role="status" hidden></div>
+
+<header class="hero" id="top" data-shot="hero">
+  <nav aria-label="Sections">
+    <a href="#problem">The problem</a><a href="#idea">The idea</a><a href="#instrument">The instrument</a><a href="#circuit-sheet">Circuit</a><a href="#code">Code</a>
+  </nav>
+  <h1 class="word"><span>Rust In Peace</span><canvas id="title" aria-hidden="true"></canvas></h1>
+  <div class="intro">
+    <p>A colour sensor that reads how far iron has rusted, and gives it a verdict.</p>
+    <a class="btn" href="#apart">Take it apart</a>
+  </div>
+</header>
+
+<main>
+<section class="problem eaten" id="problem">
+  <h2>Rust costs the world $2.5&nbsp;trillion a&nbsp;year.</h2>
+  <div class="cols">
+    <p>That is 3.4% of everything the planet earns, paid out as bridges, pipes, ships and railings go quietly back to being ore.</p>
+    <p>The people who did the sums also found that 15 to 35% of it is avoidable, with methods we already have. But first somebody has to spot the rust, and say how bad it is.</p>
+  </div>
+  <figure class="bill">
+    <div class="bar"><b></b><i></i></div>
+    <figcaption><span style="left:15%">$375 billion</span><span style="left:35%">$875 billion</span><span style="left:100%">$2.5 trillion</span></figcaption>
+    <p>The light part is what could be saved. 15% at the least, 35% at best.</p>
+  </figure>
+</section>
+
+<section class="eyes eaten" id="eyes">
+  <h2>Your eyes can’t measure rust.</h2>
+  <p class="lead">Here are two patches of it. Which one is further gone?</p>
+  <div class="quiz">
+    <div class="half l"><i></i></div><div class="half r"><i></i></div>
+    <div class="ask"><button data-said="Not the left one.">The left one</button><button data-said="Not the right one.">The right one</button></div>
+  </div>
+  <p id="verdict" aria-live="polite"></p>
+
+  <div class="study">
+    <div>
+      <h3>It happens to professionals too.</h3>
+      <p>For a 2001 study, the US Federal Highway Administration sent 49 bridge inspectors to the same bridges. This is what 48 of them said about the steelwork of a single riveted span, on a scale where 9 is excellent and 0 has failed.</p>
+      <p>Exactly half agreed with the reference score of 6. The study also listed what the scores seemed to move with. Two of the things on that list were the light, and the inspector’s own colour vision.</p>
+    </div>
+    <figure>
+      <div id="dots" role="img" aria-label="48 inspectors scored the same steelwork: one gave 4, sixteen gave 5, twenty-four gave 6 and seven gave 7. The reference score was 6."></div>
+      <figcaption>Condition rating given. One dot, one inspector.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="brief eaten">
+  <p>So this is the problem. Rust gets judged by looking. The answer changes with the light and with the person, and it leaves no number to compare next month.</p>
+  <p>We wanted something small, low-cost and repeatable that measures how rusted a piece of iron is, and says so in one word. Low, medium or high.</p>
+</section>
+
+<section class="idea" id="idea">
+  <div class="cols">
+    <h2>Rust eats blue light.</h2>
+    <div>
+      <p>Clean steel looks grey because it sends every colour back about equally. Rust keeps the blue and most of the green for itself, and only gives back the red.</p>
+      <p>So shine a white lamp on the metal, catch what returns, and divide the red by the blue. The further the rust has gone, the bigger the number.</p>
+    </div>
+  </div>
+  <div class="play">
+    <div class="spec"><canvas id="spectrum" role="img" aria-label="The light coming back from the plate, from blue on the left to red on the right. The dotted line is clean steel."></canvas><span class="t1">Dotted line: what clean steel sends back</span></div>
+    <div id="strip">
+      <div id="probe" role="slider" tabindex="0" aria-label="Probe position along the plate" aria-valuemin="0" aria-valuemax="100"><span>Drag me along the steel</span></div>
+    </div>
+    <div class="read">
+      <div class="sum"><p>Red ÷ blue, the Rust Index</p><div id="eq"></div></div>
+      <canvas id="lcd" width="1032" height="256" role="img" aria-label="Display showing the verdict"></canvas>
+    </div>
+    <div class="scale" data-level="0">
+      <div class="track"><b id="mark"></b></div>
+      <div class="zones"><span>Low</span><span>Medium</span><span>High</span></div>
+      <div class="lims"><span style="left:25%">1.25</span><span style="left:57.14%">1.70</span></div>
+    </div>
+    <p class="small">The plate is a drawing. The page works out how much of the window has rusted, then uses the same formula and limits as the Arduino sketch.</p>
+  </div>
+</section>
+
+<div id="instrument">
+  <div class="walk"><div class="scrim"></div>
+  <section data-shot="box"><div class="cap">
+    <h2>A dark box with one lamp.</h2>
+    <p>The probe is a tube of black card, 7 mm tall. It keeps the room out, so the only light on the metal is our own. Same lamp, same distance, every time.</p>
+  </div></section>
+  <section data-shot="white"><div class="cap">
+    <h3>First it looks at white paper.</h3>
+    <p>Paper sends nearly everything back. That reading becomes 1.00, which cancels out how bright the lamp is and how sensitive the chip is.</p>
+  </div></section>
+  <section data-shot="metal"><div class="cap">
+    <h3>Then it looks at the metal.</h3>
+    <p>Ten readings, averaged. If they wobble by more than 8% it knows the probe moved, and asks for another go.</p>
+  </div></section>
+  <section data-shot="verdict"><div class="cap">
+    <h3>Then it makes up its mind.</h3>
+    <p>A Rust Index under 1.25 is low. From 1.70 it is high. The light on the breadboard goes green, blue or red to match. From reset to verdict takes about 25 seconds.</p>
+  </div></section>
+  </div>
+  <section data-shot="apart" id="apart"><div class="stage">
+    <div class="cap">
+      <h3>Now take it apart.</h3>
+      <p>Drag to turn it. Point at any part to see what it does. Everything is to scale.</p>
+    </div>
+    <div class="panel">
+      <label class="pull"><span>Pull apart</span><input id="pull" type="range" min="0" max="100" value="100"></label>
+      <div role="group" aria-label="Put the probe on"><span>Put the probe on</span><div><button data-sample="white" aria-pressed="false">Paper</button><button data-sample="clean" aria-pressed="false">Clean</button><button data-sample="medium" aria-pressed="true">Mild</button><button data-sample="heavy" aria-pressed="false">Heavy</button></div></div>
+      <div role="group" aria-label="Follow the wires"><span>Follow the wires</span><div><button data-net="5V" aria-pressed="false">5V</button><button data-net="GND" aria-pressed="false">Ground</button><button data-net="SDA" aria-pressed="false">SDA</button><button data-net="SCL" aria-pressed="false">SCL</button><button data-net="Lamp" aria-pressed="false">Lamp</button><button data-net="Verdict" aria-pressed="false">Verdict</button></div></div>
+      <div role="group" aria-label="Show"><span>Show</span><div><button id="tNames" aria-pressed="true">Names</button><button id="tCut" aria-pressed="false">Inside the probe</button><button id="tCup" aria-pressed="false">Cover</button></div></div>
+      <div class="zoom" role="group" aria-label="Zoom"><span>Zoom</span><div><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></div></div>
+    </div>
+  </div></section>
+</div>
+
+<section class="sheet eaten" id="circuit-sheet">
+  <div class="cols">
+    <h2>Four parts, two data wires.</h2>
+    <p>The sensor and the display share one pair of wires, SDA and SCL, so the whole instrument talks through two pins. Three more pins run the verdict light, and one feeds the lamp.</p>
+  </div>
+  <div class="scroller" tabindex="0" role="region" aria-label="Circuit diagram"><svg id="circuit" viewBox="20 30 1090 650" role="img" aria-label="Circuit diagram. The sensor and the LCD both connect to 5V, ground, SDA on A4 and SCL on A5. The sensor LED pin goes to D9. D10, D11 and D12 each go through a 220 ohm resistor to the red, green and blue legs of the RGB LED, and its longest leg goes to ground."><g data-n="v" class="w"><path d="M120 56H910" class="gap"/><path d="M120 56H910" class="hit"/><path d="M120 56H910" stroke="#C4232B"/><circle cx="120" cy="56" r="6.5" fill="#C4232B"/><circle cx="455" cy="56" r="6.5" fill="#C4232B"/><circle cx="910" cy="56" r="6.5" fill="#C4232B"/></g><g data-n="g" class="w"><path d="M165 96H1060" class="gap"/><path d="M165 96H1060" class="hit"/><path d="M165 96H1060" stroke="#12161C"/><circle cx="165" cy="96" r="6.5" fill="#12161C"/><circle cx="500" cy="96" r="6.5" fill="#12161C"/><circle cx="865" cy="96" r="6.5" fill="#12161C"/></g><g data-n="d" class="w"><path d="M210 136H955" class="gap"/><path d="M210 136H955" class="hit"/><path d="M210 136H955" stroke="#1C59D1"/><circle cx="210" cy="136" r="6.5" fill="#1C59D1"/><circle cx="620" cy="136" r="6.5" fill="#1C59D1"/><circle cx="955" cy="136" r="6.5" fill="#1C59D1"/></g><g data-n="c" class="w"><path d="M255 176H1000" class="gap"/><path d="M255 176H1000" class="hit"/><path d="M255 176H1000" stroke="#A87900"/><circle cx="255" cy="176" r="6.5" fill="#A87900"/><circle cx="665" cy="176" r="6.5" fill="#A87900"/><circle cx="1000" cy="176" r="6.5" fill="#A87900"/></g><text x="104" y="61" font-size="17" fill="#C4232B" text-anchor="end" font-weight="700" >5V</text><text x="104" y="101" font-size="17" fill="#12161C" text-anchor="end" font-weight="700" >Ground</text><text x="104" y="141" font-size="17" fill="#1C59D1" text-anchor="end" font-weight="700" >SDA</text><text x="104" y="181" font-size="17" fill="#A87900" text-anchor="end" font-weight="700" >SCL</text><g data-n="v" class="w"><path d="M120 56V262" class="gap"/><path d="M120 56V262" class="hit"/><path d="M120 56V262" stroke="#C4232B"/><circle cx="120" cy="56" r="6.5" fill="#C4232B"/></g><g data-n="g" class="w"><path d="M165 96V262" class="gap"/><path d="M165 96V262" class="hit"/><path d="M165 96V262" stroke="#12161C"/><circle cx="165" cy="96" r="6.5" fill="#12161C"/></g><g data-n="d" class="w"><path d="M210 136V262" class="gap"/><path d="M210 136V262" class="hit"/><path d="M210 136V262" stroke="#1C59D1"/><circle cx="210" cy="136" r="6.5" fill="#1C59D1"/></g><g data-n="c" class="w"><path d="M255 176V262" class="gap"/><path d="M255 176V262" class="hit"/><path d="M255 176V262" stroke="#A87900"/><circle cx="255" cy="176" r="6.5" fill="#A87900"/></g><g data-n="v" class="w"><path d="M455 56V262" class="gap"/><path d="M455 56V262" class="hit"/><path d="M455 56V262" stroke="#C4232B"/><circle cx="455" cy="56" r="6.5" fill="#C4232B"/></g><g data-n="g" class="w"><path d="M500 96V262" class="gap"/><path d="M500 96V262" class="hit"/><path d="M500 96V262" stroke="#12161C"/><circle cx="500" cy="96" r="6.5" fill="#12161C"/></g><g data-n="d" class="w"><path d="M620 136V262" class="gap"/><path d="M620 136V262" class="hit"/><path d="M620 136V262" stroke="#1C59D1"/><circle cx="620" cy="136" r="6.5" fill="#1C59D1"/></g><g data-n="c" class="w"><path d="M665 176V262" class="gap"/><path d="M665 176V262" class="hit"/><path d="M665 176V262" stroke="#A87900"/><circle cx="665" cy="176" r="6.5" fill="#A87900"/></g><g data-n="g" class="w"><path d="M865 96V262" class="gap"/><path d="M865 96V262" class="hit"/><path d="M865 96V262" stroke="#12161C"/><circle cx="865" cy="96" r="6.5" fill="#12161C"/></g><g data-n="v" class="w"><path d="M910 56V262" class="gap"/><path d="M910 56V262" class="hit"/><path d="M910 56V262" stroke="#C4232B"/><circle cx="910" cy="56" r="6.5" fill="#C4232B"/></g><g data-n="d" class="w"><path d="M955 136V262" class="gap"/><path d="M955 136V262" class="hit"/><path d="M955 136V262" stroke="#1C59D1"/><circle cx="955" cy="136" r="6.5" fill="#1C59D1"/></g><g data-n="c" class="w"><path d="M1000 176V262" class="gap"/><path d="M1000 176V262" class="hit"/><path d="M1000 176V262" stroke="#A87900"/><circle cx="1000" cy="176" r="6.5" fill="#A87900"/></g><g data-n="l" class="w"><path d="M210 450V536Q210 548 222 548H448Q460 548 460 536V478" class="gap"/><path d="M210 450V536Q210 548 222 548H448Q460 548 460 536V478" class="hit"/><path d="M210 450V536Q210 548 222 548H448Q460 548 460 536V478" stroke="#DB5A08"/></g><g data-n="o" class="w"><path d="M560 478V604Q560 616 572 616H762" class="gap"/><path d="M560 478V604Q560 616 572 616H762" class="hit"/><path d="M560 478V604Q560 616 572 616H762" stroke="#CF2A35"/></g><g data-n="o" class="w"><path d="M610 478V560Q610 572 622 572H762" class="gap"/><path d="M610 478V560Q610 572 622 572H762" class="hit"/><path d="M610 478V560Q610 572 622 572H762" stroke="#0E8552"/></g><g data-n="o" class="w"><path d="M660 478V516Q660 528 672 528H762" class="gap"/><path d="M660 478V516Q660 528 672 528H762" class="hit"/><path d="M660 478V516Q660 528 672 528H762" stroke="#6845CC"/></g><g data-n="o" class="w"><path d="M816 616H866" stroke="#CF2A35"/></g><g><rect x="760" y="605" width="58" height="22" rx="8" fill="#7FA9B8"/><rect x="772" y="605" width="6" height="22" fill="#A83226"/><rect x="783" y="605" width="6" height="22" fill="#A83226"/><rect x="794" y="605" width="6" height="22" fill="#5E3216"/><rect x="807" y="605" width="6" height="22" fill="#B8902F"/></g><g data-n="o" class="w"><path d="M816 572H866" stroke="#0E8552"/></g><g><rect x="760" y="561" width="58" height="22" rx="8" fill="#7FA9B8"/><rect x="772" y="561" width="6" height="22" fill="#A83226"/><rect x="783" y="561" width="6" height="22" fill="#A83226"/><rect x="794" y="561" width="6" height="22" fill="#5E3216"/><rect x="807" y="561" width="6" height="22" fill="#B8902F"/></g><g data-n="o" class="w"><path d="M816 528H866" stroke="#6845CC"/></g><g><rect x="760" y="517" width="58" height="22" rx="8" fill="#7FA9B8"/><rect x="772" y="517" width="6" height="22" fill="#A83226"/><rect x="783" y="517" width="6" height="22" fill="#A83226"/><rect x="794" y="517" width="6" height="22" fill="#5E3216"/><rect x="807" y="517" width="6" height="22" fill="#B8902F"/></g><g data-n="g" class="w"><path d="M958 572H1070Q1082 572 1082 560V96H1056" class="gap"/><path d="M958 572H1070Q1082 572 1082 560V96H1056" class="hit"/><path d="M958 572H1070Q1082 572 1082 560V96H1056" stroke="#12161C"/></g><g><circle cx="912" cy="572" r="62" fill="#EEF2F5"/><circle cx="912" cy="572" r="62" fill="none" stroke="#12161C" stroke-width="3"/><circle cx="895" cy="553" r="15" fill="#6845CC"/><circle cx="895" cy="591" r="15" fill="#E2333E"/><circle cx="929" cy="572" r="15" fill="#12A065"/></g><text x="789" y="503" font-size="15" fill="#12161C" text-anchor="middle" font-weight="700" >3 × 220 Ω</text><text x="912" y="662" font-size="18" fill="#12161C" text-anchor="middle" font-weight="700" >RGB LED</text><rect x="90" y="258" width="200" height="196" rx="8" fill="#3C1D66"/><rect x="176" y="326" width="28" height="28" fill="#0C0C10"/><rect x="185" y="335" width="10" height="10" fill="#8B96A6"/><rect x="172" y="372" width="36" height="30" rx="4" fill="#FFF3D6"/><text x="120" y="285" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >VIN</text><text x="165" y="285" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >GND</text><text x="210" y="285" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >SDA</text><text x="255" y="285" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >SCL</text><text x="210" y="440" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >LED</text><text x="106" y="346" font-size="15" fill="#CDBDE8" font-weight="600">Chip</text><text x="106" y="393" font-size="15" fill="#CDBDE8" font-weight="600">Lamp</text><text x="90" y="480" font-size="18" fill="#12161C" text-anchor="start" font-weight="700" >TCS34725</text><rect x="400" y="258" width="320" height="222" rx="8" fill="#0A6B78"/><rect x="384" y="330" width="58" height="50" rx="3" fill="#AEB7BF"/><rect x="520" y="352" width="160" height="34" rx="3" fill="#0F1216"/><rect x="526" y="346" width="4" height="6" fill="#C9D0D7"/><rect x="526" y="386" width="4" height="6" fill="#C9D0D7"/><rect x="537" y="346" width="4" height="6" fill="#C9D0D7"/><rect x="537" y="386" width="4" height="6" fill="#C9D0D7"/><rect x="548" y="346" width="4" height="6" fill="#C9D0D7"/><rect x="548" y="386" width="4" height="6" fill="#C9D0D7"/><rect x="559" y="346" width="4" height="6" fill="#C9D0D7"/><rect x="559" y="386" width="4" height="6" fill="#C9D0D7"/><rect x="570" y="346" width="4" height="6" fill="#C9D0D7"/><rect x="570" y="386" width="4" height="6" fill="#C9D0D7"/><rect x="581" y="346" width="4" height="6" fill="#C9D0D7"/><rect x="581" y="386" width="4" height="6" fill="#C9D0D7"/><rect x="592" y="346" width="4" height="6" fill="#C9D0D7"/><rect x="592" y="386" width="4" height="6" fill="#C9D0D7"/><rect x="603" y="346" width="4" height="6" fill="#C9D0D7"/><rect x="603" y="386" width="4" height="6" fill="#C9D0D7"/><rect x="614" y="346" width="4" height="6" fill="#C9D0D7"/><rect x="614" y="386" width="4" height="6" fill="#C9D0D7"/><rect x="625" y="346" width="4" height="6" fill="#C9D0D7"/><rect x="625" y="386" width="4" height="6" fill="#C9D0D7"/><rect x="636" y="346" width="4" height="6" fill="#C9D0D7"/><rect x="636" y="386" width="4" height="6" fill="#C9D0D7"/><rect x="647" y="346" width="4" height="6" fill="#C9D0D7"/><rect x="647" y="386" width="4" height="6" fill="#C9D0D7"/><rect x="658" y="346" width="4" height="6" fill="#C9D0D7"/><rect x="658" y="386" width="4" height="6" fill="#C9D0D7"/><rect x="669" y="346" width="4" height="6" fill="#C9D0D7"/><rect x="669" y="386" width="4" height="6" fill="#C9D0D7"/><text x="455" y="285" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >5V</text><text x="500" y="285" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >GND</text><text x="620" y="285" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >A4</text><text x="665" y="285" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >A5</text><text x="460" y="468" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >D9</text><text x="560" y="468" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >D10</text><text x="610" y="468" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >D11</text><text x="660" y="468" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >D12</text><text x="600" y="428" font-size="22" fill="#fff" text-anchor="middle" font-weight="700" >Arduino Uno</text><rect x="826" y="258" width="212" height="136" rx="8" fill="#1C6539"/><rect x="838" y="298" width="188" height="82" rx="4" fill="#0B0D10"/><rect x="850" y="310" width="164" height="58" fill="#245FE0"/><text x="862" y="334" font-size="17" fill="#F4F8FF" font-family="ui-monospace,Menlo,Consolas,monospace" font-weight="700">Rust: MEDIUM</text><text x="862" y="357" font-size="17" fill="#F4F8FF" font-family="ui-monospace,Menlo,Consolas,monospace" font-weight="700">RI=1.46</text><text x="865" y="285" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >GND</text><text x="910" y="285" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >VCC</text><text x="955" y="285" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >SDA</text><text x="1000" y="285" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" >SCL</text><text x="826" y="420" font-size="18" fill="#12161C" text-anchor="start" font-weight="700" >16×2 LCD</text></svg></div>
+  <div class="nets"><button data-n="v">5V</button><button data-n="g">Ground</button><button data-n="d">SDA, data</button><button data-n="c">SCL, clock</button><button data-n="l">Lamp, D9</button><button data-n="o">Verdict light, D10 to D12</button></div>
+  <h3>What you need</h3>
+  <ul class="parts">
+    <li><b>1</b> Arduino Uno R3</li><li><b>1</b> TCS34725 colour sensor board, with its own white LED</li><li><b>1</b> 16×2 LCD with an I²C backpack</li><li><b>1</b> RGB LED, common cathode</li><li><b>3</b> 220 Ω resistors</li><li><b>1</b> half-size breadboard</li><li><b>17</b> jumper wires</li><li><b>1</b> sheet of black card, for the probe</li><li><b>1</b> sheet of plain white paper, to calibrate</li>
+  </ul>
+</section>
+
+<section class="code eaten" id="code">
+  <div class="cols">
+    <div class="side">
+      <h2>The part that decides.</h2>
+      <p>One press of reset runs one test. Four things in here do most of the work. Pick one to see it in the sketch.</p>
+      <ol>
+        <li><button data-find="how much of each colour came back" data-lines="17" aria-pressed="false"><b>The verdict is one division.</b> Red over blue, checked against two limits you can tune.</button></li>
+        <li><button data-find="the first reading after a change is mixed" data-lines="1" aria-pressed="false"><b>Throw away the first reading.</b> After every gain change it holds a blend of old and new settings.</button></li>
+        <li><button data-find="slow I2C survives" data-lines="1" aria-pressed="false"><b>Slow the data wires down.</b> At 50 kHz, long jumper wires are far less likely to scramble the display.</button></li>
+        <li><button data-find="a message was cut short" data-lines="4" aria-pressed="false"><b>Let the display heal itself.</b> If a loose wire cuts a message, the LCD restarts and carries on.</button></li>
+      </ol>
+      <button class="btn" id="copy">Copy the sketch</button>
+      <p class="small">Needs two libraries: Adafruit TCS34725 and LiquidCrystal I2C.</p>
+    </div>
+    <div class="file"><p>RustInPeace.ino</p><pre tabindex="0"><code id="src"></code></pre></div>
+  </div>
+</section>
+
+<section class="limits eaten">
+  <h2>What can fool it.</h2>
+  <dl>
+    <div><dt>Room light</dt><dd>The lamp never switches off, so any stray light adds to the reading. A black tube and a cup over the top keep it dark.</dd></div>
+    <div><dt>Mirror-bright metal</dt><dd>Glare bounces the lamp straight back. Sanding the sample matte fixes most of it. Lighting it from 45° would fix the rest.</dd></div>
+    <div><dt>Thin, round nails</dt><dd>The light spills past the edges. Flat pieces work best, or a few nails laid side by side on black card.</dd></div>
+    <div><dt>Depth</dt><dd>Colour only shows the surface. How deep the rust goes needs a thickness or electrochemical test.</dd></div>
+  </dl>
+  <h2>Where it could stand guard.</h2>
+  <p class="big">Railings and bridges, checked every month against last month’s number. Steel parts, tested as they arrive. A chemistry lab, where corrosion turns into a graph. Next we would close up the probe head, run it on a battery, and send each reading to a phone.</p>
+</section>
+
+<section class="photos" id="photos" aria-label="Photos of the build" hidden>
+  <div class="row"></div>
+  <p class="small"></p>
+</section>
+</main>
+
+<footer class="end eaten">
+  <div class="stone" aria-hidden="true"><span>26</span><b>Fe</b><span>Iron</span></div>
+  <div>
+    <p class="rip">Rest in peace, rust.</p>
+    <p class="team"><b>Swarit Khanang</b><b>Kartik Sendane</b><b>Omkar Dolas</b></p>
+    <p>Guided by Prof. Nilima Main. A first-semester Engineering Chemistry project, December 2026.</p>
+    <p><a href="https://github.com/johnlee-27">Swarit on GitHub</a></p>
+    <p class="src">Sources. Cost of corrosion: <a href="https://www.zerust.com/wp-content/uploads/2018/10/Nace-International-Report.pdf">NACE International, IMPACT study</a>, 2016. Inspector scores: <a href="https://www.fhwa.dot.gov/publications/research/nde/pdfs/01020b.pdf">FHWA-RD-01-020, Reliability of Visual Inspection for Highway Bridges</a>, 2001, table 75 and figure 59. Colour of iron oxides: <a href="https://rruff.geo.arizona.edu/doclib/MinMag/Volume_43/43-327-347.htm">Strens and Wood, Mineralogical Magazine</a>, 1979. The readings shown on the 3D display are the expected values for each sample, worked out from theory.</p>
+  </div>
+</footer>
+
+</body>
+</html>

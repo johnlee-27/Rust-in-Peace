@@ -1,0 +1,33 @@
+.own { min-height: 100vh; border-bottom: 22px solid var(--rust); }
+.own main { max-width: 1240px; margin: 0 auto; }
+.own main > section { padding-block: clamp(56px, 9vw, 130px); }
+.own h1 { font: 600 clamp(36px, 6vw, 84px)/1.02 var(--display); letter-spacing: -.03em; }
+.own section > p { margin-top: 18px; }
+.own label { font-weight: 700; }
+.own input:not([type=file]) { display: block; width: 100%; min-height: 54px; margin-top: 8px; padding: 10px 16px; font: 600 20px/1.3 Manrope, system-ui, sans-serif; color: var(--bone); background: var(--coal); border: 0; border-bottom: 3px solid #46536A; border-radius: 0; }
+.own input:focus { outline: 0; border-color: var(--rust); }
+.own .btn { min-height: 52px; }
+.own .btn:disabled { opacity: .5; cursor: default; }
+.pin { max-width: 340px; margin-top: 40px; display: grid; gap: 22px; justify-items: start; }
+.pin input, .pin > div { width: 100%; }
+.pin input:not([type=file]) { font-size: 30px; letter-spacing: .3em; }
+#oops, #news { min-height: 1.7em; font-weight: 700; color: #FF9A6B; }
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 40px; }
+.top div { display: flex; gap: 28px; font-weight: 700; }
+.top a, .top button { min-height: 44px; padding: 10px 0; font-weight: 700; text-decoration: underline; text-underline-offset: .22em; }
+#drop { margin-top: 44px; padding: clamp(28px, 4vw, 54px); background: var(--coal); display: flex; flex-wrap: wrap; align-items: center; gap: 18px 30px; }
+#drop.over { background: #2A1B17; }
+#drop .btn { cursor: pointer; padding-top: 18px; }
+#files { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#files:focus-visible + p { text-decoration: underline; }
+#drop:has(#files:focus-visible) .btn { outline: 3px solid var(--bone); outline-offset: 4px; }
+#list { list-style: none; margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 30px 22px; }
+#list img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--coal); }
+#list div { display: flex; flex-wrap: wrap; gap: 0 20px; min-height: 48px; }
+#list button { min-height: 46px; font-weight: 700; }
+#list button:hover { color: var(--rust); }
+#list button:disabled { opacity: .3; cursor: default; color: inherit; }
+#list .bin { margin-left: auto; }
+#list .sure { color: var(--rust); }
+.cap-line { margin-top: 64px; max-width: 640px; }
+.cap-line .btn { margin-top: 16px; }

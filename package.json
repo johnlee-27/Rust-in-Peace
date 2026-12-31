@@ -1,0 +1,17 @@
+{
+  "name": "rust-in-peace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A colour sensor that reads how far iron has rusted, and gives it a verdict.",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "3.0.1",
+    "@vercel/functions": "4.0.10"
+  }
+}

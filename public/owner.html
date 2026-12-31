@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Photos, Rust In Peace</title>
+<meta name="theme-color" content="#0B0E13">
+<link rel="stylesheet" href="css/edges.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/owner.css">
+<script defer src="js/owner.js"></script>
+</head>
+<body class="own">
+<main>
+  <section id="door" hidden>
+    <h1>Enter your PIN.</h1>
+    <p id="doorNote">This page is only for adding photos to the site.</p>
+    <div class="pin">
+      <label for="pin">PIN</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
+      <div id="twice" hidden><label for="pin2">Same PIN again</label><input id="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></div>
+      <button class="btn" id="go">Open</button>
+    </div>
+    <p id="oops" role="alert"></p>
+  </section>
+
+  <section id="room" hidden>
+    <div class="top">
+      <h1>Your photos.</h1>
+      <div><a href="/#photos">See the site</a><button id="lock">Lock this page</button></div>
+    </div>
+    <div id="drop">
+      <label class="btn" for="files">Add photos</label>
+      <input id="files" type="file" accept="image/*" multiple>
+      <p>Or drop them here. They go live as soon as they finish uploading.</p>
+    </div>
+    <p id="news" role="status"></p>
+    <ul id="list"></ul>
+    <div class="cap-line">
+      <label for="caption">Line under the photos</label>
+      <input id="caption" maxlength="160" autocomplete="off">
+      <button class="btn" id="save">Save line</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>
