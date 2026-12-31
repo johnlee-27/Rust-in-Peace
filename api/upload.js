@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { change, savePhoto, dropPhoto } from '../lib/store.js';
 import { json, fromHere, owner } from '../lib/guard.js';
 import { fresh } from '../lib/fresh.js';
+import { view } from '../lib/bench.js';
 
 const MOST = 24, BYTES = 3e6;
 const kind = b => b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP' ? 'image/webp'
@@ -27,5 +28,5 @@ export async function POST(request) {
   const s = await change(s => { full = s.photos.length >= MOST; if (full) return false; s.photos.push({ id, w, h }); });
   if (full) { await dropPhoto(id); return json({ error: 'full' }, 409); }
   await fresh();
-  return json({ caption: s.caption, photos: s.photos.map(({ id, w, h }) => ({ id, w, h })) });
+  return json(view(s));
 }

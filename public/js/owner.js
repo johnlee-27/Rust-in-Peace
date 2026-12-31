@@ -37,7 +37,7 @@
   function draw(d) {
     $('#list').replaceChildren(...d.photos.map((p, i) => {
       const li = document.createElement('li'), im = new Image(), bar = document.createElement('div');
-      im.src = '/api/photo?id=' + encodeURIComponent(p.id); im.alt = `Photo ${i + 1}`; im.loading = 'lazy';
+      im.src = p.src; im.alt = p.note || `Photo ${i + 1}`; im.loading = 'lazy';
       const b = (t, f, off) => { const x = document.createElement('button'); x.textContent = t; x.disabled = !!off; x.onclick = () => f(x); bar.append(x); return x; };
       b('Earlier', () => act({ do: 'move', id: p.id, by: -1 }), !i); b('Later', () => act({ do: 'move', id: p.id, by: 1 }), i === d.photos.length - 1);
       const bin = b('Delete', x => { if (x.classList.contains('sure')) return act({ do: 'delete', id: p.id }, 'Deleted.'); x.classList.add('sure'); x.textContent = 'Really delete?'; setTimeout(() => { x.classList.remove('sure'); x.textContent = 'Delete'; }, 4000); }); bin.classList.add('bin');

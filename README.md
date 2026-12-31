@@ -47,10 +47,10 @@ The probe is a 7 mm tall tube of black card with the sensor face down on top. It
 | `public` | the site: plain HTML, CSS and JavaScript, with three.js for the model |
 | `api`, `lib` | the private photo page: PIN check, uploads, storage |
 
-The readings on the 3D display are expected values for each sample, worked out from theory.
+The readings on the 3D display and in the photo of the LCD are expected values for each sample, worked out from theory.
 
 ## Team
 
-Swarit Khanang, Kartik Sendane and Omkar Dolas, guided by Prof. Nilima Main. First-semester Engineering Chemistry project, December 2026.
+Swarit Khanang, Kartik Saindane and Omkar Dolas, guided by Prof. Nilima Main. First-semester Engineering Chemistry project, December 2026.
 
 Fonts: Unbounded and Manrope, SIL Open Font License. 3D: three.js, MIT.

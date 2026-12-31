@@ -1,8 +1,7 @@
 import { change, dropPhoto } from '../lib/store.js';
 import { json, fromHere, goodKey, goodPin, setPin, tryPin, pass, noPass, owner } from '../lib/guard.js';
 import { fresh } from '../lib/fresh.js';
-
-const view = s => ({ caption: s.caption, photos: s.photos.map(({ id, w, h }) => ({ id, w, h })) });
+import { view, cameWithSite } from '../lib/bench.js';
 
 export async function POST(request) {
   if (!fromHere(request)) return json({ error: 'elsewhere' }, 403);
@@ -43,7 +42,8 @@ export async function POST(request) {
   if (q.do === 'delete') {
     let had = false;
     const s = await change(s => { const n = s.photos.length; s.photos = s.photos.filter(p => p.id !== q.id); had = s.photos.length < n; return had; });
-    if (had) { await dropPhoto(q.id).catch(e => console.warn('photo file left behind', e?.message)); await fresh(`photo-${q.id}`); }
+    if (had && !cameWithSite(q.id)) await dropPhoto(q.id).catch(e => console.warn('photo file left behind', e?.message));
+    if (had) await fresh(`photo-${q.id}`);
     return json(view(s));
   }
   return json({ error: 'unknown' }, 400);

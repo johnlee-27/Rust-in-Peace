@@ -115,7 +115,13 @@
   fetch('/api/photos').then(r => r.ok ? r.json() : null).then(d => {
     if (!d || !d.photos.length) return;
     const box = $('#photos'), row = box.querySelector('.row');
-    d.photos.forEach((p, i) => { const m = new Image(p.w, p.h); m.loading = 'lazy'; m.decoding = 'async'; m.alt = `Photo of the build, ${i + 1} of ${d.photos.length}`; m.src = '/api/photo?id=' + encodeURIComponent(p.id); row.append(m); });
+    const big = $('#big'), pic = big.querySelector('img'), line = big.querySelector('p'), many = d.photos.length; let at = 0;
+    const name = i => d.photos[i].note || `Photo of the build, ${i + 1} of ${many}`;
+    const show = i => { at = (i + many) % many; const p = d.photos[at]; pic.width = p.w; pic.height = p.h; pic.src = p.src; pic.alt = name(at); line.textContent = p.note; if (!big.open) big.showModal(); };
+    d.photos.forEach((p, i) => { const b = document.createElement('button'), m = new Image(p.w, p.h); m.loading = 'lazy'; m.decoding = 'async'; m.alt = name(i); m.src = p.src; b.append(m); b.onclick = () => show(i); row.append(b); });
+    big.onclick = e => { const by = e.target.dataset.by; if (e.target === big || by === '0') big.close(); else if (by) show(at + +by); };
+    big.onkeydown = e => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by) show(at + by); };
+    big.classList.toggle('one', many < 2);
     box.querySelector('.small').textContent = d.caption; box.hidden = false;
     if (location.hash === '#photos') box.scrollIntoView();
   }).catch(() => {});
