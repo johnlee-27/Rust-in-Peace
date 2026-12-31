@@ -254,7 +254,7 @@ main:has(.photos[hidden]) .limits { padding-bottom: clamp(130px, 17vw, 290px); }
   .hero .intro { width: auto; max-width: 330px; }
   .limits dl { grid-template-columns: minmax(0, 1fr); }
   .row button { flex: 0 0 calc(50% - 4px); }
-  .row img { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+  .row img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-position: 50% 24%; }
   .end { grid-template-columns: minmax(0, 1fr); }
   .stone { order: 2; width: 62%; justify-self: center; } .end > div:last-child { padding-bottom: 0; }
   .bill figcaption span:first-child { transform: none; left: 0 !important; } .bill figcaption span:nth-child(2) { transform: translateX(-34%); }
